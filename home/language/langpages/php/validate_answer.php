@@ -68,13 +68,69 @@ try {
     if ($isCorrect) {
         $updateResult = updateLanguageProgress($_SESSION['user_id'], $language, $level, true);
         error_log("Language progress update result: " . ($updateResult ? "success" : "failed"));
+
+        // Ensure the next level is unlocked immediately (set level_completed >= level + 1)
+        try {
+            $nextLevel = $level + 1;
+            $stmt = $pdo->prepare("
+                UPDATE user_progress
+                SET level_completed = GREATEST(level_completed, ?),
+                    last_activity = CURRENT_TIMESTAMP
+                WHERE user_id = ? AND language_name = ?
+            ");
+            $stmt->execute([$nextLevel, $_SESSION['user_id'], $language]);
+            error_log("Unlocked next level (>= {$nextLevel}) for user {$_SESSION['user_id']} in {$language}");
+        } catch (PDOException $e) {
+            error_log("Failed to unlock next level: " . $e->getMessage());
+        }
+
+        // Get updated progress data for response
+        $progressData = getUserProgress($_SESSION['user_id']);
+
+        // Format the language data for response
+        $languageData = [
+            'name' => $language,
+            'progress_percentage' => 0,
+            'total_attempts' => 0,
+            'correct_attempts' => 0,
+            'success_rate' => 0,
+            'level_completed' => 1,
+            'proficiency_level' => 'beginner',
+            'last_attempt' => null
+        ];
+
+        // Get level progress
+        if (!empty($progressData['level_progress'])) {
+            foreach ($progressData['level_progress'] as $progress) {
+                if (strtolower($progress['language_name']) === strtolower($language)) {
+                    $languageData['level_completed'] = $progress['level_completed'];
+                    $languageData['proficiency_level'] = $progress['proficiency_level'];
+                    $languageData['progress_percentage'] = $progress['progress_percentage'];
+                    break;
+                }
+            }
+        }
+
+        // Get attempt statistics
+        if (!empty($progressData['language'])) {
+            foreach ($progressData['language'] as $lang) {
+                if (strtolower($lang['language']) === strtolower($language)) {
+                    $languageData['total_attempts'] = $lang['total_attempts'];
+                    $languageData['correct_attempts'] = $lang['correct_attempts'];
+                    $languageData['success_rate'] = number_format(($lang['correct_attempts'] / max(1, $lang['total_attempts'])) * 100, 2);
+                    $languageData['last_attempt'] = $lang['last_attempt'];
+                    break;
+                }
+            }
+        }
     }
 
     echo json_encode([
         'success' => $isCorrect,
         'message' => $isCorrect ? 
             'Congratulations! Your answer is correct! 🎉 Redirecting to levels page...' : 
-            'That\'s not quite right. Try again! 🤔'
+            'That\'s not quite right. Try again! 🤔',
+        'progress' => $isCorrect ? $languageData : null
     ]);
 } catch (PDOException $e) {
     error_log("Database error in validate_answer.php: " . $e->getMessage());

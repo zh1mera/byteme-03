@@ -21,22 +21,22 @@ $languages = [
     [
         'name' => 'Python',
         'description' => 'A versatile, beginner-friendly language perfect for automation and data science.',
-        'icon' => 'python-icon.png'
+        'icon' => 'python.png'
     ],
     [
         'name' => 'JavaScript',
         'description' => 'The language of the web, essential for front-end and back-end development.',
-        'icon' => 'javascript-icon.png'
+        'icon' => 'js.png'
     ],
     [
         'name' => 'Java',
         'description' => 'A powerful, object-oriented language used in enterprise and Android development.',
-        'icon' => 'java-icon.png'
+        'icon' => 'java.png'
     ],
     [
         'name' => 'PHP',
         'description' => 'A popular server-side scripting language, widely used in web development.',
-        'icon' => 'php-icon.png'
+        'icon' => 'php.png'
     ]
 ];
 ?>
@@ -75,8 +75,8 @@ $languages = [
             <?php foreach ($languages as $lang): ?>
             <div class="language-card" data-language="<?php echo strtolower($lang['name']); ?>">
                 <div class="language-icon">
-                    <img src="images/<?php echo $lang['icon']; ?>" alt="<?php echo $lang['name']; ?> icon">
-                </div>
+                <img src="../../assets/<?php echo $lang['icon']; ?>" alt="<?php echo $lang['name']; ?> icon">
+            </div>
                 <h2><?php echo $lang['name']; ?></h2>
                 <p><?php echo $lang['description']; ?></p>                <button onclick="window.location.href='langpages/' + '<?php echo strtolower($lang['name']); ?>' + '/index.php'" class="start-learning">Start Learning</button>
             </div>            <?php endforeach; ?>

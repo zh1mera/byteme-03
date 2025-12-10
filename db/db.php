@@ -1,8 +1,8 @@
 <?php
-$host = 'sql102.infinityfree.com';
-$db   = 'if0_39054104_byteme';
-$user = 'if0_39054104 ';
-$pass = 'peterjay1816';
+$host = 'sql100.infinityfree.com';
+$db   = 'if0_40104661_byteme';
+$user = 'if0_40104661';
+$pass = 'Bisayakagab';
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$db", $user, $pass);

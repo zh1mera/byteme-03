@@ -86,6 +86,19 @@ try {
         writeLog("Existing progress record: " . ($existingProgress ? json_encode($existingProgress) : "none"));
 
         $updateResult = updateLanguageProgress($_SESSION['user_id'], $language, $level, true);
+        try {
+            $nextLevel = $level + 1;
+            $stmt = $pdo->prepare("
+                UPDATE user_progress
+                SET level_completed = GREATEST(level_completed, ?),
+                    last_activity = CURRENT_TIMESTAMP
+                WHERE user_id = ? AND language_name = ?
+            ");
+            $stmt->execute([$nextLevel, $_SESSION['user_id'], $language]);
+            writeLog("Unlocked next level (>= {$nextLevel}) for user {$_SESSION['user_id']} in {$language}");
+        } catch (PDOException $e) {
+            writeLog("Failed to unlock next level: " . $e->getMessage());
+        }
         writeLog("Language progress update result: " . ($updateResult ? "success" : "failed"));
         
         // Get updated progress data for response

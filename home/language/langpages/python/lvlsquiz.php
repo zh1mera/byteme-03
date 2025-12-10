@@ -239,17 +239,10 @@ $_SESSION['current_answer'] = $answer;
                         document.getElementById('resetBtn').disabled = true;                        // Show confetti animation or other success indicator
                         resultDiv.style.animation = 'pulse 1s';
                         
-                        // Get current level and redirect accordingly
-                        const currentLevel = <?php echo $level; ?>;
+                        // After successful submission, redirect back to the language index page
                         setTimeout(() => {
-                            if (currentLevel < 10) {
-                                // Go to next level
-                                window.location.href = `lvlsquiz.php?level=${currentLevel + 1}`;
-                            } else {
-                                // Completed all levels, go back to languages page
-                                window.location.href = '../../index.php';
-                            }
-                        }, 2000);
+                            window.location.href = 'index.php';
+                        }, 1200);
                     } else {
                         // Re-enable submit button and shake the result div
                         submitBtn.disabled = false;

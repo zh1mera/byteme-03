@@ -17,7 +17,7 @@ function send_verification_email($to_email, $username, $verification_code) {
         $mail->Host = 'smtp.gmail.com';
         $mail->SMTPAuth = true;
         $mail->Username = 'raggiezm3@gmail.com'; // Your Gmail address
-        $mail->Password = 'ojey cqyx iwvr qrip'; // You need to generate an App Password from your Google Account
+        $mail->Password = 'lqun kmjn zuyt apzx'; // You need to generate an App Password from your Google Account
         $mail->SMTPSecure = PHPMailer::ENCRYPTION_STARTTLS;
         $mail->Port = 587;
 
